@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج لطفي لتسيير الحراسة - توزيع حراس البكالوريا</title>
+    <script>
+        window.onerror = function(message, source, lineno, colno, error) {
+            alert("حدث خطأ أثناء تحميل أو تشغيل ملفات البرنامج:\n\nالرسالة: " + message + "\n\nالملف: " + source + "\nالسطر: " + lineno + "\nالعمود: " + colno);
+            return false;
+        };
+    </script>
+    <!-- Google Fonts: Amiri & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (xlsx) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- PDF.js CDN for Intelligent client-side PDF parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <!-- jsPDF & html2canvas CDN for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Lucide Icons for premium modern look -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <i data-lucide="shield-check" class="logo-icon"></i>
+                    <h2>برنامج لطفي للحراسة</h2>
+                </div>
+                <span class="badge-app">بكالوريا 2026</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-tab="dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>لوحة التحكم</span>
+                    </li>
+                    <li class="nav-item" data-tab="teachers">
+                        <i data-lucide="users"></i>
+                        <span>الأساتذة الحراس</span>
+                    </li>
+                    <li class="nav-item" data-tab="students">
+                        <i data-lucide="graduation-cap"></i>
+                        <span>المترشحين</span>
+                    </li>
+                    <li class="nav-item" data-tab="secretariat">
+                        <i data-lucide="contact"></i>
+                        <span>أعضاء الأمانة</span>
+                    </li>
+                    <li class="nav-item" data-tab="settings">
+                        <i data-lucide="sliders"></i>
+                        <span>إعدادات الامتحان</span>
+                    </li>
+                    <li class="nav-item" data-tab="distribution">
+                        <i data-lucide="git-merge"></i>
+                        <span>التوزيع الآلي</span>
+                    </li>
+                    <li class="nav-item" data-tab="summary-report">
+                        <i data-lucide="printer"></i>
+                        <span>التقرير الوجيز</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>تطوير ذكي وعادل</p>
+                <small>الإصدار 1.0.0</small>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-search">
+                    <h1 id="page-title">لوحة التحكم</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary-outline" id="btn-toggle-theme" style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; padding: 0;" title="تبديل المظهر النهاري/الليلي">
+                        <i data-lucide="sun" id="theme-icon-sun" style="display: none;"></i>
+                        <i data-lucide="moon" id="theme-icon-moon"></i>
+                    </button>
+                    <button class="btn btn-secondary-outline" id="btn-load-demo-header">
+                        <i data-lucide="sparkles"></i>
+                        <span>تنزيل بيانات تجريبية</span>
+                    </button>
+                    <div class="profile-area">
+                        <div class="avatar"><i data-lucide="user"></i></div>
+                        <div class="profile-info">
+                            <span class="user-name">لطفي (المدير العام)</span>
+                            <span class="user-role">رئيس مركز الامتحانات</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab Panels Content -->
+            <div class="tab-panels">
+                
+                <!-- Tab: Dashboard -->
+                <div class="tab-panel active" id="tab-dashboard">
+                    <!-- Metrics Cards Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card bg-glow-blue">
+                            <div class="metric-info">
+                                <h3>إجمالي الأساتذة</h3>
+                                <p class="metric-number" id="stat-total-teachers">0</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i data-lucide="users-round"></i>
+                            </div>
+                        </div>
+                        <div class="metric-card bg-glow-purple">
+                            <div class="metric-info">
+                                <h3>عدد قاعات الامتحان</h3>
+                                <p class="metric-number" id="stat-total-rooms">0</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i data-lucide="door-open"></i>
+                            </div>
+                        </div>
+                        <div class="metric-card bg-glow-orange">
+                            <div class="metric-info">
+                                <h3>معدل التغطية الفترية</h3>
+                                <p class="metric-number" id="stat-coverage-rate">0%</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i data-lucide="pie-chart"></i>
+                            </div>
+                        </div>
+                        <div class="metric-card bg-glow-red">
+                            <div class="metric-info">
+                                <h3>الغيابات المسجلة</h3>
+                                <p class="metric-number" id="stat-total-absences">0</p>
+                            </div>
+                            <div class="metric-icon">
+                                <i data-lucide="user-x"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Detail Grid -->
+                    <div class="dashboard-details">
+                        <!-- Chart Card -->
+                        <div class="card detail-chart-card">
+                            <div class="card-header">
+                                <h2><i data-lucide="bar-chart-3"></i> تحليل أعباء الحراسة وتوزيع الأنصبة</h2>
+                                <span class="card-subtitle">توزيع الأساتذة حسب عدد فترات الحراسة المنجزة (الهدف: 3-4 فترات)</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-wrapper">
+                                    <canvas id="workloadChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info & Actions Card -->
+                        <div class="card detail-actions-card">
+                            <div class="card-header">
+                                <h2><i data-lucide="info"></i> حالة التوزيع الحالي</h2>
+                            </div>
+                            <div class="card-body-flex">
+                                <div class="distribution-status-box" id="dist-status-box">
+                                    <div class="status-indicator alert-warning" id="dist-status-indicator">
+                                        <i data-lucide="alert-circle"></i>
+                                        <span>لم يتم تشغيل خوارزمية التوزيع بعد.</span>
+                                    </div>
+                                    <p class="status-desc" id="dist-status-desc">يرجى استيراد قاعدة بيانات الأساتذة، وتأكيد إعدادات سير الامتحان، ثم الضغط على زر "تشغيل التوزيع الآلي".</p>
+                                </div>
+                                
+                                <div class="quick-stats-list">
+                                    <div class="quick-stat-item">
+                                        <span class="qs-label">الأساتذة الحراس الأساسيون المطلـوبون (لكل فترة):</span>
+                                        <span class="qs-val" id="qs-required-main">0</span>
+                                    </div>
+                                    <div class="quick-stat-item">
+                                        <span class="qs-label">الأساتذة المتاحون في الاحتياط (وسطياً):</span>
+                                        <span class="qs-val" id="qs-average-reserves">0</span>
+                                    </div>
+                                    <div class="quick-stat-item">
+                                        <span class="qs-label">المعدل العادل للحراسة المخطط له:</span>
+                                        <span class="qs-val" id="qs-fair-quota">0</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-actions-row">
+                                    <button class="btn btn-primary" id="btn-goto-distribution">
+                                        <i data-lucide="git-merge"></i>
+                                        <span>الانتقال للتوزيع الآلي</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Teachers Database -->
+                <div class="tab-panel" id="tab-teachers">
+                    <div class="card">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h2><i data-lucide="users"></i> الأساتذة الحراس</h2>
+                                <span class="card-subtitle">استورد، أضف، وأدر قائمة الأساتذة الحراس المكلفين بالحراسة بالمركز.</span>
+                            </div>
+                            <div class="header-buttons">
+                                <button class="btn btn-secondary-outline" id="btn-print-teacher-badges" style="background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.2); color: #c084fc;">
+                                    <i data-lucide="printer"></i>
+                                    <span>طباعة شارات الحراس</span>
+                                </button>
+                                <button class="btn btn-secondary-outline" id="btn-download-template">
+                                    <i data-lucide="download"></i>
+                                    <span>تحميل قالب Excel فارغ</span>
+                                </button>
+                                <button class="btn btn-success" id="btn-import-excel">
+                                    <i data-lucide="upload-cloud"></i>
+                                    <span>استيراد ملف Excel/CSV</span>
+                                </button>
+                                <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" style="display: none;">
+                                <button class="btn btn-primary" id="btn-add-teacher">
+                                    <i data-lucide="user-plus"></i>
+                                    <span>إضافة أستاذ حارس جديد</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Filter & Search Controls -->
+                            <div class="filters-row">
+                                <div class="search-box-wrapper">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="search-teacher" placeholder="ابحث باسم الأستاذ، اللقب، أو المادة...">
+                                </div>
+                                <div class="filter-dropdown-wrapper">
+                                    <select id="filter-level">
+                                        <option value="">جميع الأطوار التعليمية</option>
+                                        <option value="ابتدائي">طور ابتدائي</option>
+                                        <option value="متوسط">طور متوسط</option>
+                                        <option value="ثانوي">طور ثانوي</option>
+                                    </select>
+                                </div>
+                                <div class="filter-dropdown-wrapper">
+                                    <select id="filter-subject">
+                                        <option value="">جميع المواد المُدرّسة</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <button class="btn btn-text-danger" id="btn-clear-database">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>مسح القاعدة بالكامل</span>
+                                </button>
+                            </div>
+
+                            <!-- Period Selector for Teacher Attendance -->
+                            <div id="teacher-attendance-period-container" class="period-selector-container mb-3" style="display: none; align-items: center; gap: 15px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 1.5rem; flex-wrap: wrap;">
+                                <span style="font-weight: 700; color: #fff; white-space: nowrap;"><i data-lucide="calendar-check" style="width:16px; height:16px; vertical-align:middle; margin-left:6px; color:#10b981;"></i>الفترة النشطة لتسجيل حضور الأساتذة:</span>
+                                <div class="period-nav-pills" id="teacher-attendance-period-pills" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <!-- Populated dynamically in app.js -->
+                                </div>
+                            </div>
+
+                            <!-- Teachers List Table -->
+                            <div class="table-responsive">
+                                <table class="table" id="teachers-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: right; width: 25%;">الاسم واللقب</th>
+                                            <th style="text-align: right; width: 15%;">الطور التعليمي</th>
+                                            <th style="text-align: right; width: 15%;">المادة المُدرّسة</th>
+                                            <th style="text-align: right; width: 20%;">حالة الحضور بالفترة</th>
+                                            <th style="text-align: left; width: 15%;">عدد فترات الحراسة</th>
+                                            <th style="text-align: left; width: 10%;">الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teachers-list-body">
+                                        <tr>
+                                            <td colspan="6" class="table-empty-state">
+                                                <i data-lucide="database-backup"></i>
+                                                <p>قاعدة البيانات فارغة حالياً. يرجى رفع ملف Excel أو توليد بيانات تجريبية.</p>
+                                                <button class="btn btn-secondary mt-2" id="btn-load-demo-inline">
+                                                    <i data-lucide="sparkles"></i>
+                                                    <span>توليد بيانات تجريبية (120 أستاذ)</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="table-pagination">
+                                <span class="pagination-info" id="pagination-info">عرض 0 من إجمالي 0 أستاذ</span>
+                                <div class="pagination-buttons">
+                                    <button class="btn btn-sm btn-icon" id="prev-page" disabled><i data-lucide="chevron-right"></i></button>
+                                    <span class="page-number" id="current-page">1</span>
+                                    <button class="btn btn-sm btn-icon" id="next-page" disabled><i data-lucide="chevron-left"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Students Database -->
+                <div class="tab-panel" id="tab-students">
+                    <div class="card bg-glow-purple">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h2><i data-lucide="graduation-cap"></i> المترشحين</h2>
+                                <span class="card-subtitle">استورد، أضف، وأدر قائمة المترشحين ووزعهم ترتيبياً (أبجدياً باللقب والاسم) على قاعات المركز.</span>
+                            </div>
+                            <div class="header-buttons">
+                                <button class="btn btn-secondary-outline" id="btn-download-student-template">
+                                    <i data-lucide="download"></i>
+                                    <span>قالب Excel للمترشحين</span>
+                                </button>
+                                <button class="btn btn-success" id="btn-import-students">
+                                    <i data-lucide="upload-cloud"></i>
+                                    <span>استيراد Excel/CSV</span>
+                                </button>
+                                <input type="file" id="student-file-input" accept=".xlsx, .xls, .csv" style="display: none;">
+                                <button class="btn" id="btn-import-students-pdf" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; border: none; box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);">
+                                    <i data-lucide="sparkles"></i>
+                                    <span>استيراد ذكي من PDF</span>
+                                </button>
+                                <input type="file" id="student-pdf-file-input" accept=".pdf" style="display: none;">
+                                <button class="btn btn-primary" id="btn-add-student">
+                                    <i data-lucide="user-plus"></i>
+                                    <span>إضافة مترشح يدوياً</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Config Bar with premium glowing style -->
+                            <div class="filters-row" style="background: rgba(255,255,255,0.015); border: 1px solid rgba(167, 139, 250, 0.2); box-shadow: 0 0 15px rgba(167, 139, 250, 0.05); padding: 15px; border-radius: var(--radius-md); margin-bottom: 1.5rem; justify-content: flex-start; flex-wrap: wrap; gap: 12px; align-items: center;">
+                                <div style="display:flex; align-items:center; gap:15px; flex-wrap: wrap;">
+                                    <div class="form-group" style="margin-bottom:0; flex-direction:row; align-items:center; gap:10px;">
+                                        <label for="candidates-per-room" style="white-space:nowrap; margin-bottom:0; font-weight:700; color:#fff;">سعة القاعة الواحدة (تلميذ):</label>
+                                        <input type="number" id="candidates-per-room" min="1" max="50" value="20" style="width:90px; padding:0.6rem 0.8rem; border-radius:var(--radius-sm); border:1px solid rgba(255,255,255,0.1); background:rgba(0,0,0,0.3); color:#fff; text-align:left; font-family: monospace; font-size:1.05rem; font-weight:700; outline:none; transition:var(--transition);" onfocus="this.style.borderColor='var(--color-middle-school)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Filter & Search Controls -->
+                            <div class="filters-row">
+                                <div class="search-box-wrapper">
+                                    <i data-lucide="search" class="search-icon"></i>
+                                    <input type="text" id="search-student" placeholder="ابحث برقم التسجيل، الاسم، أو اللقب...">
+                                </div>
+                                <div class="filter-dropdown-wrapper">
+                                    <select id="filter-student-room">
+                                        <option value="">جميع قاعات الامتحانات</option>
+                                        <!-- Rooms populated dynamically -->
+                                    </select>
+                                </div>
+                                <button class="btn btn-secondary-outline" id="btn-print-student-lists">
+                                    <i data-lucide="printer"></i>
+                                    <span>طباعة قوائم مناداة القاعات</span>
+                                </button>
+                                <button class="btn btn-secondary-outline" id="btn-print-student-labels">
+                                    <i data-lucide="tags"></i>
+                                    <span>طباعة ملصقات الطاولات</span>
+                                </button>
+                                <button class="btn btn-secondary-outline" id="btn-print-seating-map">
+                                    <i data-lucide="layout-grid"></i>
+                                    <span>مخطط جلوس القاعة</span>
+                                </button>
+                                <button class="btn btn-text-danger" id="btn-clear-students">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>مسح المترشحين بالكامل</span>
+                                </button>
+                            </div>
+
+                            <!-- Period Selector for Student Attendance -->
+                            <div id="student-attendance-period-container" class="period-selector-container mb-3" style="display: none; align-items: center; gap: 15px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.05); margin-bottom: 1.5rem; flex-wrap: wrap;">
+                                <span style="font-weight: 700; color: #fff; white-space: nowrap;"><i data-lucide="calendar-check" style="width:16px; height:16px; vertical-align:middle; margin-left:6px; color:#c084fc;"></i>الفترة النشطة لتسجيل حضور المترشحين:</span>
+                                <div class="period-nav-pills" id="student-attendance-period-pills" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <!-- Populated dynamically in app.js -->
+                                </div>
+                            </div>
+
+                            <!-- Students List Table -->
+                            <div class="table-responsive">
+                                <table class="table" id="students-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: right; width: 15%;">رقم التسجيل</th>
+                                            <th style="text-align: right; width: 12%;">اللقب</th>
+                                            <th style="text-align: right; width: 12%;">الاسم</th>
+                                            <th style="text-align: right; width: 10%;">رقم القاعة</th>
+                                            <th style="text-align: right; width: 13%;">رمز اللجنة</th>
+                                            <th style="text-align: right; width: 10%;">رقم الطاولة</th>
+                                            <th style="text-align: left; width: 28%;">حالة الحضور والضبط بالفترة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="students-list-body">
+                                        <tr>
+                                            <td colspan="7" class="table-empty-state">
+                                                <i data-lucide="graduation-cap" style="width:3.5rem; height:3.5rem; opacity:0.4;"></i>
+                                                <p>قائمة المترشحين فارغة حالياً بالمركز.</p>
+                                                <button class="btn btn-secondary mt-2" id="btn-load-demo-students">
+                                                    <i data-lucide="sparkles"></i>
+                                                    <span>توليد مترشحين تجريبيين (120 مترشح)</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="table-pagination">
+                                <span class="pagination-info" id="student-pagination-info">عرض 0 من إجمالي 0 مترشح</span>
+                                <div class="pagination-buttons">
+                                    <button class="btn btn-sm btn-icon" id="student-prev-page" disabled><i data-lucide="chevron-right"></i></button>
+                                    <span class="page-number" id="student-current-page">1</span>
+                                    <button class="btn btn-sm btn-icon" id="student-next-page" disabled><i data-lucide="chevron-left"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Secretariat Members -->
+                <div class="tab-panel" id="tab-secretariat">
+                    <div class="card bg-glow-blue">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h2><i data-lucide="shield"></i> أعضاء الأمانة</h2>
+                                <span class="card-subtitle">إدارة وتسيير قائمة أعضاء الأمانة بمركز الإجراء وتأكيد وظائفهم وصورهم الخاصة بصناعة الشارات.</span>
+                            </div>
+                            <div class="header-buttons">
+                                <button class="btn btn-secondary-outline" id="btn-print-secretariat-badges" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #60a5fa; margin-left: 8px;">
+                                    <i data-lucide="printer"></i>
+                                    <span>طباعة شارات الأمانة</span>
+                                </button>
+                                <button class="btn btn-primary" id="btn-add-secretariat">
+                                    <i data-lucide="user-plus"></i>
+                                    <span>إضافة عضو أمانة جديد</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <!-- Table of Secretariat Members -->
+                            <div class="table-responsive">
+                                <table class="table" id="secretariat-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: right; width: 15%;">الصورة الشخصية</th>
+                                            <th style="text-align: right; width: 35%;">الاسم واللقب</th>
+                                            <th style="text-align: right; width: 35%;">الوظيفة في المركز</th>
+                                            <th style="text-align: left; width: 15%;">الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="secretariat-list-body">
+                                        <tr>
+                                            <td colspan="4" class="table-empty-state">
+                                                <i data-lucide="contact" style="width:3.5rem; height:3.5rem; opacity:0.4;"></i>
+                                                <p>لا يوجد أي أعضاء أمانة مسجلين حالياً بالمركز.</p>
+                                                <button class="btn btn-secondary mt-2" id="btn-load-demo-secretariat">
+                                                    <i data-lucide="sparkles"></i>
+                                                    <span>توليد أعضاء أمانة تجريبيين</span>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Exam Settings -->
+                <div class="tab-panel" id="tab-settings">
+                    <!-- Card: Center & Exam Identity Settings -->
+                    <div class="card mb-4">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h2><i data-lucide="building-2"></i> إعدادات هوية المركز والامتحان (العامة)</h2>
+                                <span class="card-subtitle">تخصيص معلومات المركز ونوع الامتحان لإصدار كشوف رسمية متوافقة مع أي مؤسسة بالجزائر.</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <form id="identity-form" class="grid-three-columns-form">
+                                <div class="form-row-grid">
+                                    <div class="form-group">
+                                        <label for="exam-name">اسم الامتحان:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="graduation-cap"></i>
+                                            <select id="exam-name">
+                                                <option value="امتحان شهادة البكالوريا">امتحان شهادة البكالوريا (BAC)</option>
+                                                <option value="امتحان شهادة التعليم المتوسط">امتحان شهادة التعليم المتوسط (BEM)</option>
+                                                <option value="امتحان إثبات المستوى">امتحان إثبات المستوى (ONEFD)</option>
+                                                <option value="امتحان مهني / مسابقة توظيف">امتحان مهني / مسابقة توظيف</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="exam-year">السنة الدراسية / الدورة:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="calendar"></i>
+                                            <input type="text" id="exam-year" value="2026" required placeholder="مثال: 2026">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="onec-branch">فرع الديوان الوطني (ONEC):</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="map-pin"></i>
+                                            <input type="text" id="onec-branch" value="فرع الجزائر" required placeholder="مثال: فرع باتنة">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row-grid mt-2">
+                                    <div class="form-group">
+                                        <label for="center-wilaya">الولاية:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="map"></i>
+                                            <input type="text" id="center-wilaya" value="ولاية الجزائر" required placeholder="مثال: ولاية وهران">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="center-name">اسم مركز الإجراء:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="school"></i>
+                                            <input type="text" id="center-name" value="مركز ثانوية لطفي" required placeholder="مثال: ثانوية العقيد لطفي">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="center-code">رمز المركز:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="hash"></i>
+                                            <input type="text" id="center-code" value="160123" required placeholder="مثال: 220204">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row-grid mt-2 align-items-center logo-upload-row">
+                                    <div class="form-group">
+                                        <label>شعار الديوان / المركز مخصص:</label>
+                                        <input type="file" id="center-logo-file" accept="image/*" style="display:none;">
+                                        <div class="logo-preview-area">
+                                            <button type="button" class="btn btn-secondary-outline btn-sm" id="btn-upload-logo">
+                                                <i data-lucide="image"></i>
+                                                <span>اختر الشعار (لوغو)</span>
+                                            </button>
+                                            <div id="logo-preview-thumbnail" class="logo-preview-thumbnail">
+                                                <!-- Shows thumbnail or default SVG -->
+                                            </div>
+                                            <button type="button" class="btn btn-text-danger btn-sm" id="btn-reset-logo" style="display:none;">حذف الشعار</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-actions mt-3">
+                                    <button type="submit" class="btn btn-success">
+                                        <i data-lucide="check-square"></i>
+                                        <span>تحديث معلومات هوية الامتحان والمركز</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="grid-two-columns">
+                        <!-- Numeric Settings Form -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2><i data-lucide="sliders"></i> الإعدادات اللوجستية للمركز</h2>
+                                <span class="card-subtitle">تحديد الطاقة الاستيعابية وحجم فرق الحراسة المطلوبة</span>
+                            </div>
+                            <div class="card-body">
+                                <form id="settings-form" class="settings-form">
+                                    <div class="form-group">
+                                        <label for="room-count">عدد قاعات الامتحان المتاحة:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="door-open"></i>
+                                            <input type="number" id="room-count" min="1" max="100" value="15" required>
+                                        </div>
+                                        <small class="form-help">مجموع الحجرات المخصصة لإجراء الاختبارات بالمركز.</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="proctors-per-room">عدد الأساتذة الحراس في القاعة الواحدة:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="shield"></i>
+                                            <select id="proctors-per-room">
+                                                <option value="1">حارس واحد (1)</option>
+                                                <option value="2">حارسان (2)</option>
+                                                <option value="3" selected>ثلاثة حراس (3)</option>
+                                                <option value="4">أربعة حراس (4)</option>
+                                            </select>
+                                        </div>
+                                        <small class="form-help">المعيار القياسي لامتحان البكالوريا هو 3 حراس في القاعة الواحدة.</small>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="reserve-per-period">نسبة الأساتذة في الاحتياط:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="users"></i>
+                                            <select id="reserve-rate-mode">
+                                                <option value="auto" selected>تخصيص تلقائي للباقي (موصى به)</option>
+                                                <option value="fixed">عدد ثابت لكل فترة</option>
+                                            </select>
+                                        </div>
+                                        <small class="form-help">يتم تعيين بقية الأساتذة غير المعينين في القاعات كاحتياط لتلك الفترة بشكل عادل ومتناوب.</small>
+                                    </div>
+
+                                    <div class="form-group" id="fixed-reserve-group" style="display: none;">
+                                        <label for="fixed-reserve-count">عدد الحراس الاحتياطيين الثابت:</label>
+                                        <div class="input-with-icon">
+                                            <i data-lucide="user-check"></i>
+                                            <input type="number" id="fixed-reserve-count" min="1" max="50" value="10">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions mt-4">
+                                        <button type="submit" class="btn btn-primary w-full">
+                                            <i data-lucide="save"></i>
+                                            <span>حفظ التعديلات اللوجستية</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Schedule Setting Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2><i data-lucide="calendar-days"></i> جدول سير الاختبارات والمواد الممتحنة</h2>
+                                <span class="card-subtitle">تحديد المادة لكل فترة لمنع تعارض تخصص الأستاذ مع مادة الامتحان.</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="schedule-settings-list" id="schedule-settings-list">
+                                    <!-- Dynamic Periods Generation -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Users & Assistants Management Card -->
+                    <div class="card mt-4">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h2><i data-lucide="user-check"></i> إدارة المستخدمين والمساعدين (برنامج لطفي)</h2>
+                                <span class="card-subtitle">التحكم في صلاحيات مشاركة البرنامج مع مساعديك والأساتذة الآخرين بالمركز مع الاحتفاظ بالملكية الكاملة للأدمن لطفي.</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="btn-add-user-modal">
+                                <i data-lucide="user-plus"></i>
+                                <span>إضافة مستخدم مستفيد</span>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: right;">الاسم واللقب</th>
+                                            <th style="text-align: right;">الدور / الصفة بالمركز</th>
+                                            <th style="text-align: right;">صلاحية الاستفادة الممنوحة</th>
+                                            <th style="text-align: right;">حالة الوصول</th>
+                                            <th style="text-align: left;">الإجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="users-list-body">
+                                        <!-- Will be generated dynamically in app.js -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Distribution Result -->
+                <div class="tab-panel" id="tab-distribution">
+                    <!-- Distribution Header Cards -->
+                    <div class="distribution-header-area">
+                        <div class="dist-action-card">
+                            <div class="dist-action-info">
+                                <h2>توليد جدول الحراسة الآلي</h2>
+                                <p>بناء جدول عادل للـ 9 فترات خالي من تعارضات التخصصات ويحقق توازناً في الأنصبة بين 3 إلى 4 فترات حراسة لكل أستاذ.</p>
+                            </div>
+                            <button class="btn btn-xl btn-primary-gradient" id="btn-run-distribution">
+                                <i data-lucide="play-circle"></i>
+                                <span>تشغيل التوزيع الآلي الذكي</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Main Results view, hidden by default until generated -->
+                    <div id="distribution-results-area" style="display: none;">
+                        <div class="results-layout">
+                            
+                            <!-- Left: Period Selector and Stats -->
+                            <div class="results-sidebar">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h2><i data-lucide="calendar"></i> الفترات والجدول</h2>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <ul class="period-list-nav" id="period-nav-list">
+                                            <!-- Dynamically populated periods -->
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <div class="card mt-4">
+                                    <div class="card-header">
+                                        <h2><i data-lucide="info"></i> إحصائيات الفترة المحددة</h2>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="stat-row">
+                                            <span class="sr-label">المادة الممتحنة:</span>
+                                            <span class="sr-val text-primary" id="res-period-subject">-</span>
+                                        </div>
+                                        <div class="stat-row">
+                                            <span class="sr-label">الحراس الأساسيون:</span>
+                                            <span class="sr-val" id="res-period-main-count">0 / 0</span>
+                                        </div>
+                                        <div class="stat-row">
+                                            <span class="sr-label">الحراس الاحتياطيون:</span>
+                                            <span class="sr-val" id="res-period-reserve-count">0</span>
+                                        </div>
+                                        <div class="stat-row">
+                                            <span class="sr-label">نسبة التغطية:</span>
+                                            <span class="sr-val text-success" id="res-period-coverage">100%</span>
+                                        </div>
+                                        
+                                        <div class="mt-4">
+                                            <button class="btn btn-primary w-full mb-2" id="btn-print-current">
+                                                <i data-lucide="printer"></i>
+                                                <span>طباعة جدول هذه الفترة</span>
+                                            </button>
+                                            <button class="btn btn-secondary-outline w-full mb-2" id="btn-export-current-pdf">
+                                                <i data-lucide="download"></i>
+                                                <span>تصدير هذه الفترة PDF</span>
+                                            </button>
+                                            <button class="btn btn-secondary w-full" id="btn-export-all-pdf">
+                                                <i data-lucide="file-text"></i>
+                                                <span>تصدير كشوف الامتحان كاملة</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Detailed assignment tables -->
+                            <div class="results-main">
+                                <div class="tab-sub-nav">
+                                    <button class="sub-nav-item active" data-sub-tab="res-main-list">
+                                        <span>القاعات والأساتذة الأساسيون</span>
+                                        <span class="badge" id="badge-main-proctors-count">0</span>
+                                    </button>
+                                    <button class="sub-nav-item" data-sub-tab="res-reserve-list">
+                                        <span>قائمة الاحتياط المعتمدة</span>
+                                        <span class="badge" id="badge-reserve-proctors-count">0</span>
+                                    </button>
+                                </div>
+
+                                <!-- Sub Tab: Main Proctors Rooms List -->
+                                <div class="sub-tab-panel active" id="sub-panel-res-main-list">
+                                    <div class="card mt-2">
+                                        <div class="card-body">
+                                            <div class="rooms-grid" id="rooms-distribution-grid">
+                                                <!-- Rooms dynamically generated -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sub Tab: Reserve Proctors List -->
+                                <div class="sub-tab-panel" id="sub-panel-res-reserve-list">
+                                    <div class="card mt-2">
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="text-align: right;">الرقم الترتيبي</th>
+                                                            <th style="text-align: right;">الاسم واللقب</th>
+                                                            <th style="text-align: right;">الطور التعليمي</th>
+                                                            <th style="text-align: right;">المادة المُدرّسة</th>
+                                                            <th style="text-align: left;">فترات الحراسة المنجزة</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="reserve-proctors-table-body">
+                                                        <!-- Dynamic list of reserves -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Period Summary Report Preview -->
+                <div class="tab-panel" id="tab-summary-report">
+                    <div id="report-no-data" class="card empty-state-card">
+                        <div class="card-body text-center py-5">
+                            <i data-lucide="printer" class="empty-icon text-muted" style="width: 4rem; height: 4rem;"></i>
+                            <h2>لم يتم إنشاء التوزيع بعد</h2>
+                            <p class="text-muted mt-2">يرجى إجراء عملية التوزيع الآلي الذكي للحراس والتلاميذ لتوليد وعرض التقرير الوجيز.</p>
+                            <button class="btn btn-primary mt-3" id="btn-goto-distribution-report">
+                                <i data-lucide="git-merge"></i>
+                                <span>الذهاب للتوزيع</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="report-dashboard-area" style="display: none;">
+                        <div class="results-layout">
+                            <!-- Left: Period selection -->
+                            <div class="results-sidebar">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h2><i data-lucide="calendar"></i> اختر الفترة لعرض تقريرها</h2>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <ul class="period-list-nav" id="period-nav-list-report">
+                                            <!-- Dynamically populated periods -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Live A4 preview on screen -->
+                            <div class="results-main">
+                                <div class="card bg-glow-blue" style="border: 1px solid rgba(56, 189, 248, 0.25);">
+                                    <div class="card-header flex-header" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px;">
+                                        <div>
+                                            <h2>معاينة التقرير الوجيز لسير الاختبارات في القاعات</h2>
+                                            <span class="card-subtitle">التقرير يظهر هنا بالمعايير الرسمية للديوان الوطني للامتحانات (ONEC). انقر طباعة للحصول على نسخة A4 ورقية.</span>
+                                        </div>
+                                        <button class="btn btn-success" id="btn-print-summary-report-tab" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.3); color: #34d399;">
+                                            <i data-lucide="printer"></i>
+                                            <span>طباعة هذا التقرير (A4)</span>
+                                        </button>
+                                    </div>
+                                    <div class="card-body" style="padding: 20px;">
+                                        <!-- Interactive report preview container -->
+                                        <div id="report-live-preview-container" style="background: #ffffff; color: #000000; padding: 25px; border-radius: var(--radius-md); box-shadow: 0 4px 20px rgba(0,0,0,0.15); font-family: 'Cairo', sans-serif; direction: rtl;">
+                                            <!-- Generated dynamically by app.js -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals area -->
+    
+    <!-- Modal: Add/Edit Teacher -->
+    <div class="modal" id="modal-teacher">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-teacher-title">إضافة أستاذ جديد</h2>
+                <button class="modal-close" id="btn-close-teacher-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="teacher-form">
+                <input type="hidden" id="teacher-edit-id">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="teacher-special-code">الرقم الخاص للحارس:</label>
+                        <input type="text" id="teacher-special-code" required placeholder="مثال: 001">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher-firstname">الاسم:</label>
+                        <input type="text" id="teacher-firstname" required placeholder="مثال: محمد">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher-lastname">اللقب:</label>
+                        <input type="text" id="teacher-lastname" required placeholder="مثال: بن قاسم">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher-level">الطور التعليمي:</label>
+                        <select id="teacher-level" required>
+                            <option value="ابتدائي">طور ابتدائي</option>
+                            <option value="متوسط">طور متوسط</option>
+                            <option value="ثانوي">طور ثانوي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher-subject">المادة المُدرّسة:</label>
+                        <select id="teacher-subject" required>
+                            <!-- Standard subjects filled dynamically -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="teacher-active">حالة حضور الأستاذ في البكالوريا:</label>
+                        <select id="teacher-active" required>
+                            <option value="true">حاضر ونشط (يشارك في الحراسة)</option>
+                            <option value="false">مستبعد/غائب (لن يحضر الحراسة إطلاقاً)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-outline" id="btn-cancel-teacher-modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ الأستاذ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Smart Replacement Suggestion -->
+    <div class="modal" id="modal-replace-proctor">
+        <div class="modal-content modal-md">
+            <div class="modal-header">
+                <h2><i data-lucide="refresh-cw"></i> تعيين بديل ذكي للأستاذ الغائب</h2>
+                <button class="modal-close" id="btn-close-replace-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="absentee-profile-box">
+                    <p class="absentee-label">الأستاذ الغائب حالياً:</p>
+                    <div class="absentee-details">
+                        <span class="absentee-name" id="abs-modal-name">-</span>
+                        <span class="absentee-meta" id="abs-modal-meta">-</span>
+                    </div>
+                    <div class="room-indicator">القاعة: <strong id="abs-modal-room">-</strong></div>
+                </div>
+
+                <div class="replacement-suggestions-area">
+                    <h3>البدلاء الموصى بهم (المرشحون من قائمة الاحتياط):</h3>
+                    <p class="sug-desc">يتم فرز الاحتياط وتصفيتهم لاستثناء تعارضات المواد، وترتيبهم لإعطاء الأولوية لمن يملك **أقل عدد من الفترات** والتدوير العادل.</p>
+                    
+                    <div class="suggestions-list" id="suggestions-list-container">
+                        <!-- Replacements will be injected here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-replace-modal">إلغاء وإبقاء الغياب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit User (Beneficiary) -->
+    <div class="modal" id="modal-user">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-user-title">إضافة مستخدم مستفيد جديد</h2>
+                <button class="modal-close" id="btn-close-user-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="user-form">
+                <input type="hidden" id="user-edit-id">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="user-name">الاسم واللقب للمستفيد:</label>
+                        <input type="text" id="user-name" required placeholder="مثال: أستاذ علي بن قاسم">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-role">الصفة / الدور العملي بالمركز:</label>
+                        <input type="text" id="user-role" required placeholder="مثال: نائب رئيس مركز أو أستاذ حارس">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-access">نوع الصلاحية الممنوحة له:</label>
+                        <select id="user-access" required>
+                            <option value="assistant">مساعد مدير (تسجيل الغيابات والطباعة)</option>
+                            <option value="viewer">أستاذ مستفيد (عرض وجدولة وبحث فقط)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-outline" id="btn-cancel-user-modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">منح الصلاحية</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Student -->
+    <div class="modal" id="modal-student">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 id="modal-student-title">إضافة تلميذ جديد</h2>
+                <button class="modal-close" id="btn-close-student-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="student-form">
+                <div class="modal-body">
+                    <input type="hidden" id="student-edit-id">
+                    
+                    <div class="form-group">
+                        <label for="student-reg-num">رقم التسجيل:</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="hash"></i>
+                            <input type="text" id="student-reg-num" required placeholder="مثال: 26123456" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-firstname">الاسم الأول:</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="student-firstname" required placeholder="مثال: محمد" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-lastname">اللقب العائلي:</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="student-lastname" required placeholder="مثال: رحماني" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-room-num">رقم القاعة (اختياري):</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="door-closed"></i>
+                            <input type="number" id="student-room-num" placeholder="مثال: 1" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-committee">رمز اللجنة (اختياري):</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="users"></i>
+                            <input type="text" id="student-committee" placeholder="مثال: اللجنة أ" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-birth-date">تاريخ الميلاد (اختياري):</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="calendar"></i>
+                            <input type="text" id="student-birth-date" placeholder="مثال: 2008-05-24" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="student-birth-place">مكان الميلاد (اختياري):</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="map-pin"></i>
+                            <input type="text" id="student-birth-place" placeholder="مثال: الجزائر العاصمة" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-outline" id="btn-cancel-student-modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ المترشح</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Add/Edit Secretariat Member -->
+    <div class="modal" id="modal-secretariat">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 id="modal-secretariat-title">إضافة عضو أمانة جديد</h2>
+                <button class="modal-close" id="btn-close-secretariat-modal"><i data-lucide="x"></i></button>
+            </div>
+            <form id="secretariat-form">
+                <div class="modal-body">
+                    <input type="hidden" id="secretariat-edit-id">
+                    
+                    <div class="form-group">
+                        <label for="secretariat-name">الاسم واللقب للعضو:</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="user"></i>
+                            <input type="text" id="secretariat-name" required placeholder="مثال: عبد القادر رحماني" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="secretariat-role">الوظيفة في المركز:</label>
+                        <div class="input-with-icon">
+                            <i data-lucide="briefcase"></i>
+                            <input type="text" id="secretariat-role" required placeholder="مثال: نائب رئيس المركز أو عضو أمانة" style="padding-right: 2.75rem;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>الصورة الشخصية للعضو:</label>
+                        <div class="photo-upload-wrapper">
+                            <input type="file" id="secretariat-photo-file" accept="image/*" style="display:none;">
+                            <div class="secretariat-photo-uploader" id="secretariat-photo-uploader">
+                                <div class="photo-preview-container" id="secretariat-photo-preview-container">
+                                    <i data-lucide="image" class="placeholder-icon"></i>
+                                </div>
+                                <div class="photo-uploader-text">
+                                    <button type="button" class="btn btn-secondary-outline btn-sm" id="btn-upload-secretariat-photo">
+                                        <i data-lucide="upload"></i>
+                                        <span>اختر الصورة الشخصية</span>
+                                    </button>
+                                    <small class="form-help mt-1">اضغط لاختيار صورة (JPG, PNG). سيتم ضغطها تلقائياً.</small>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-text-danger btn-sm mt-2" id="btn-reset-secretariat-photo" style="display:none; margin-right: auto; margin-left: 0;">
+                                <i data-lucide="trash-2"></i>
+                                <span>حذف الصورة</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary-outline" id="btn-cancel-secretariat-modal">إلغاء</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-secretariat">حفظ العضو</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Room Candidates Attendance & Incidents -->
+    <div class="modal" id="modal-room-candidates-attendance">
+        <div class="modal-content" style="max-width: 850px; width: 90%;">
+            <div class="modal-header">
+                <h2><i data-lucide="graduation-cap"></i> حضور وحوادث المترشحين - القاعة رقم <span id="cand-modal-room-num">-</span></h2>
+                <button class="modal-close" id="btn-close-cand-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="metadata-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; background: rgba(255,255,255,0.02); padding: 10px; border-radius: var(--radius-md); font-size: 0.85rem;">
+                    <div><span style="color: var(--text-muted);">اليوم:</span> <strong id="cand-modal-day">-</strong></div>
+                    <div><span style="color: var(--text-muted);">الفترة:</span> <strong id="cand-modal-period">-</strong></div>
+                    <div><span style="color: var(--text-muted);">المادة:</span> <strong id="cand-modal-subject" class="text-primary">-</strong></div>
+                </div>
+                <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: right; width: 20%;">رقم التسجيل</th>
+                                <th style="text-align: right; width: 30%;">الاسم واللقب</th>
+                                <th style="text-align: right; width: 15%;">رقم الطاولة</th>
+                                <th style="text-align: left; width: 35%;">الحالة والانضباط للفترة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cand-modal-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-secondary" id="btn-close-cand-modal-footer">حفظ وإغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- App Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
